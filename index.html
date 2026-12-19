@@ -91,10 +91,16 @@ h2 { font-size: clamp(1.7rem, 6vw, 2.2rem); }
 
 /* lời mời */
 .note { font-family: var(--font-display); font-size: clamp(1.15rem, 4vw, 1.35rem); line-height: 1.55; margin: 16px 0 0; max-width: 40ch; white-space: pre-line; }
-.facts { margin: 24px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
-.facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.facts dt { color: var(--ink-dim); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; align-self: center; }
-.facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+
+/* 3 ô thông tin buổi gặp */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+section.info { padding-block: 8px 0; }
+.boxes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.box { min-width: 0; padding: 14px 16px; border: 1.5px solid rgba(255, 207, 138, .55); border-radius: 6px; background: rgba(255, 255, 255, .04); }
+.box h3 { margin: 0 0 6px; font-family: var(--font-body); font-size: .75rem; font-weight: 500; letter-spacing: .16em; text-transform: uppercase; color: var(--sun); }
+.box p { margin: 0; font-weight: 500; white-space: pre-line; overflow-wrap: anywhere; }
+.box p.dim { color: var(--ink-dim); font-weight: 400; font-style: italic; }
+@media (max-width: 560px) { .boxes { grid-template-columns: 1fr; } }
 
 /* form */
 form.compose { margin-top: 24px; display: grid; gap: 16px; }
@@ -155,7 +161,6 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
 
 @media (max-width: 460px) {
   .modes { grid-template-columns: 1fr; }
-  .facts div { grid-template-columns: 1fr; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -172,7 +177,7 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
   <section class="hero" aria-labelledby="ten">
     <p class="eyebrow" id="eyebrow">Thiệp kỷ yếu</p>
     <h1 id="ten">Nguyễn Hoàng Nhật Anh</h1>
-    <p class="to">gửi cả nhà</p>
+    <p class="to">Hello mọi người, NP Đẹp Trai đây!</p>
     <div class="stage">
       <div class="orbit" aria-hidden="true"><b></b></div>
       <button class="planet" id="planet" type="button" aria-label="Chạm vào hành tinh để mở lá thư">
@@ -215,7 +220,15 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
     <p class="eyebrow">Lời mời</p>
     <h2 id="loi-moi">Gửi cả nhà</h2>
     <p class="note" id="note"></p>
-    <dl class="facts" id="facts" hidden></dl>
+  </section>
+
+  <section class="info" aria-labelledby="thong-tin">
+    <h2 class="sr-only" id="thong-tin">Thông tin buổi gặp</h2>
+    <div class="boxes">
+      <div class="box"><h3>Địa điểm</h3><p id="bx-place"></p></div>
+      <div class="box"><h3>Thời gian</h3><p id="bx-date"></p></div>
+      <div class="box"><h3>Liên hệ</h3><p id="bx-contact"></p></div>
+    </div>
   </section>
 
   <section id="luu-but" aria-labelledby="so-luu-but">
@@ -223,12 +236,12 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
     <h2 id="so-luu-but">Để lại vài dòng cho Nhật Anh</h2>
     <p class="lede">Chọn công khai để mọi người cùng đọc, hoặc riêng tư để chỉ Nhật Anh đọc.</p>
 
-    <p class="callout" id="setupWarn" hidden>Trang chưa được nối với cơ sở dữ liệu nên chưa gửi hay hiện được lời nhắn. Chủ trang mở file HUONG_DAN.md và làm theo bước 4 để điền địa chỉ Supabase vào đầu file này.</p>
+    <p class="callout" id="setupWarn" hidden>Trang chưa được nối với cơ sở dữ liệu nên chưa gửi hay hiện được lời nhắn. Liên hệ chủ trang.</p>
 
     <form class="compose" id="compose" autocomplete="off">
       <div>
         <label for="f-name">Tên của bạn</label>
-        <input type="text" id="f-name" maxlength="40" required placeholder="Ví dụ: Minh Thư">
+        <input type="text" id="f-name" maxlength="40" required placeholder="Ví dụ: Khánh Minh">
       </div>
       <div>
         <label for="f-text">Lời nhắn</label>
@@ -277,8 +290,9 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
         <p class="lede" style="margin-top:0">Bạn thấy nút Xóa trên mọi lời nhắn và đọc được hộp thư riêng. Chỉ tài khoản quản trị mới làm được những việc này.</p>
         <form id="cfgForm">
           <div><label for="c-cls">Lớp</label><input type="text" id="c-cls" maxlength="30" placeholder="Ví dụ: 12A1"></div>
-          <div><label for="c-date">Ngày</label><input type="text" id="c-date" maxlength="60" placeholder="Ví dụ: 20/05/2027"></div>
-          <div><label for="c-place">Địa điểm</label><input type="text" id="c-place" maxlength="100" placeholder="Ví dụ: Sân trường"></div>
+          <div><label for="c-place">Địa điểm</label><input type="text" id="c-place" maxlength="150" placeholder="Ví dụ: Sân trường"></div>
+          <div><label for="c-date">Ngày giờ</label><input type="text" id="c-date" maxlength="100" placeholder="Ví dụ: 18:00, 20/05/2027"></div>
+          <div><label for="c-contact">Liên hệ người mời (số điện thoại, Zalo, email...)</label><textarea id="c-contact" maxlength="200" style="min-height:80px" placeholder="Ví dụ: Zalo 0xxx xxx xxx"></textarea></div>
           <div><label for="c-note">Lời mời</label><textarea id="c-note" maxlength="400"></textarea></div>
           <div><label for="c-letter">Nội dung lá thư (cách nhau một dòng trống là sang đoạn mới)</label><textarea id="c-letter" maxlength="3000" style="min-height:220px"></textarea></div>
           <div class="row"><span class="status" id="cfgStatus" role="status" aria-live="polite"></span><button class="save" id="cfgSave" type="submit">Lưu thay đổi</button></div>
@@ -487,19 +501,22 @@ var SUPABASE_ANON_KEY = "sb_publishable_RPT6oUveyeJrd5MlZ36IUw_-OU56b-z";
     if (!st.priv.length) { wall.appendChild(el("p", "empty", "Chưa có lời nhắn riêng nào.")); return; }
     st.priv.forEach(function (m) { wall.appendChild(card(m)); });
   }
+  function setBox(sel, v) {
+    var p = $(sel), t = v && String(v).trim();
+    p.textContent = t || "Chủ trang sẽ cập nhật";
+    p.classList.toggle("dim", !t);
+  }
   function renderConfig() {
     var c = st.cfg || {};
     $("#note").textContent = c.note || DEFAULT_NOTE;
     renderLetter(c);
     $("#eyebrow").textContent = c.cls ? "Thiệp kỷ yếu · " + c.cls : "Thiệp kỷ yếu";
-    var facts = $("#facts"), rows = [["Lớp", c.cls], ["Ngày", c.date], ["Địa điểm", c.place]].filter(function (r) { return r[1]; });
-    facts.textContent = "";
-    rows.forEach(function (r) { var d = el("div"); d.appendChild(el("dt", null, r[0])); d.appendChild(el("dd", null, r[1])); facts.appendChild(d); });
-    facts.hidden = !rows.length;
+    setBox("#bx-place", c.place); setBox("#bx-date", c.date); setBox("#bx-contact", c.contact);
     if (st.admin && !st.cfgFilled) {
       st.cfgFilled = true;
       $("#c-cls").value = c.cls || ""; $("#c-date").value = c.date || ""; $("#c-place").value = c.place || "";
       $("#c-note").value = c.note || DEFAULT_NOTE; $("#c-letter").value = c.letter || DEFAULT_LETTER;
+      $("#c-contact").value = c.contact || "";
     }
   }
 
@@ -592,9 +609,17 @@ var SUPABASE_ANON_KEY = "sb_publishable_RPT6oUveyeJrd5MlZ36IUw_-OU56b-z";
     ev.preventDefault();
     var s = $("#cfgStatus"), b = $("#cfgSave");
     b.disabled = true; say(s, "Đang lưu...");
-    var data = { id: 1, cls: $("#c-cls").value.trim(), date: $("#c-date").value.trim(), place: $("#c-place").value.trim(), note: $("#c-note").value.trim(), letter: $("#c-letter").value.trim() };
-    rest("site_config?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(data) })
+    var data = { id: 1, cls: $("#c-cls").value.trim(), date: $("#c-date").value.trim(), place: $("#c-place").value.trim(), note: $("#c-note").value.trim(), letter: $("#c-letter").value.trim(), contact: $("#c-contact").value.trim() };
+    function save(d) { return rest("site_config?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(d) }); }
+    save(data)
       .then(function () { st.cfg = data; renderConfig(); say(s, "Đã lưu.", "ok"); })
+      .catch(function (e) {
+        if (e && e.status === 400) {
+          var d2 = Object.assign({}, data); delete d2.contact;
+          return save(d2).then(function () { st.cfg = d2; renderConfig(); say(s, "Đã lưu, trừ ô liên hệ. Cần chạy thêm lệnh SQL thêm cột contact (xem setup.sql).", "err"); });
+        }
+        throw e;
+      })
       .catch(function () { say(s, "Chưa lưu được. Bạn đăng nhập lại rồi thử lại nhé.", "err"); })
       .then(function () { b.disabled = false; });
   });
