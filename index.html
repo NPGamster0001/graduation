@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Kỷ yếu Nhật Anh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Be+Vietnam+Pro:wght@400;500;600&family=Patrick+Hand&display=swap">
+<style>
+:root {
+  --night: #0f1430;
+  --dusk: #3a2a63;
+  --rose: #f2909a;
+  --sun: #ffcf8a;
+  --paper: #f7efe3;
+  --paper-ink: #2a2140;
+  --ink: #f3eefb;
+  --ink-dim: #b9b4d6;
+  --line: rgba(255, 255, 255, 0.16);
+  --field: rgba(255, 255, 255, 0.07);
+  --danger: #ff8c8c;
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-hand: "Patrick Hand", "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; background: var(--night); }
+body {
+  margin: 0;
+  background-color: var(--night);
+  background-image: linear-gradient(180deg, var(--night) 0%, #1a1f46 55%, var(--dusk) 100%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-top: max(8px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(48px, env(safe-area-inset-bottom, 0px));
+}
+img { max-width: 100%; }
+.sky { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sky i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff; opacity: .7; animation: twinkle 4s ease-in-out infinite; }
+@keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: .9; } }
+main { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
+section { padding-block: 40px; }
+h1, h2 { font-family: var(--font-display); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.15; }
+h2 { font-size: clamp(1.7rem, 6vw, 2.2rem); }
+.eyebrow { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: var(--sun); margin: 0 0 12px; font-weight: 500; }
+.lede { color: var(--ink-dim); margin: 12px 0 0; max-width: 52ch; }
+
+/* hero */
+.hero { text-align: center; padding-top: 28px; }
+.hero h1 { font-size: clamp(2.1rem, 9vw, 3.4rem); font-style: italic; font-weight: 400; }
+.hero .to { font-family: var(--font-display); font-size: 1.25rem; color: var(--rose); margin: 10px 0 0; }
+.stage { position: relative; width: min(86vw, 380px); aspect-ratio: 360 / 300; margin: 18px auto 0; overflow: clip; }
+.planet { all: unset; display: block; width: 100%; height: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; position: relative; z-index: 1; }
+.planet:focus-visible { outline: 2px solid var(--sun); outline-offset: 4px; border-radius: 24px; }
+.planet svg { width: 100%; height: 100%; display: block; transition: transform .3s ease; }
+.planet:hover svg { transform: scale(1.03) rotate(-2deg); }
+.planet.pulse svg { animation: wobble .7s ease; }
+@keyframes wobble { 0% { transform: scale(1); } 30% { transform: scale(1.1) rotate(4deg); } 60% { transform: scale(.97) rotate(-3deg); } 100% { transform: scale(1); } }
+.orbit { position: absolute; left: 50%; top: 50%; width: 78%; aspect-ratio: 1; translate: -50% -50%; animation: spin 26s linear infinite; pointer-events: none; }
+.orbit b { position: absolute; left: 50%; top: 0; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--paper); box-shadow: 0 0 12px rgba(247, 239, 227, .7); }
+@keyframes spin { to { rotate: 360deg; } }
+.hint { margin: 6px 0 0; font-size: .85rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-dim); }
+
+/* lá thư */
+.scrim { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 28, .8);
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  animation: fade .25s ease; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(40px) scale(.9) rotate(-2deg); } to { opacity: 1; transform: none; } }
+.letter { width: min(100%, 520px); max-height: 100%; min-height: 0; display: flex; flex-direction: column; background: var(--paper); color: var(--paper-ink); border-radius: 6px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); animation: pop .45s cubic-bezier(.2, .9, .3, 1.15); }
+.letter-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 30px 26px 20px; }
+.letter-body:focus-visible { outline: 2px solid var(--dusk); outline-offset: -4px; }
+.letter-eyebrow { margin: 0 0 8px; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; color: #6a5d86; font-weight: 500; }
+.letter-body h2 { font-size: clamp(1.8rem, 7vw, 2.3rem); font-style: italic; font-weight: 400; }
+#letterText { margin-top: 18px; display: grid; gap: 14px; }
+#letterText p { margin: 0; font-family: var(--font-hand); font-size: 1.25rem; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.letter-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 20px; border-top: 1px solid #d9ccb8; font-size: .85rem; color: #6a5d86; }
+.letter-foot button.send { background: var(--paper-ink); color: var(--paper); padding: 10px 22px; }
+.letter-foot button.send:hover { background: #3d3160; }
+.letter-foot button.send:disabled { opacity: .35; }
+.letter-foot button:focus-visible { outline-color: var(--paper-ink); }
+
+/* lời mời */
+.note { font-family: var(--font-display); font-size: clamp(1.15rem, 4vw, 1.35rem); line-height: 1.55; margin: 16px 0 0; max-width: 40ch; white-space: pre-line; }
+.facts { margin: 24px 0 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.facts div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--ink-dim); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; align-self: center; }
+.facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+
+/* form */
+form.compose { margin-top: 24px; display: grid; gap: 16px; }
+label, legend { font-size: .85rem; color: var(--ink-dim); letter-spacing: .04em; }
+input[type=text], input[type=email], input[type=password], textarea {
+  width: 100%; margin-top: 6px; padding: 12px 14px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--field); color: var(--ink);
+  font: inherit; line-height: 1.5;
+}
+textarea { min-height: 120px; resize: vertical; }
+input:focus-visible, textarea:focus-visible { outline: 2px solid var(--sun); outline-offset: 1px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.mode { position: relative; }
+.mode input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.mode span { display: block; height: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--field); color: var(--ink); font-size: .95rem; font-weight: 500; letter-spacing: 0; }
+.mode small { display: block; color: var(--ink-dim); font-weight: 400; font-size: .8rem; margin-top: 2px; }
+.mode input:checked + span { border-color: var(--sun); background: rgba(255, 207, 138, .12); }
+.mode input:focus-visible + span { outline: 2px solid var(--sun); outline-offset: 2px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.count { font-size: .8rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+button.send, button.save {
+  font: inherit; font-weight: 600; cursor: pointer; border: 0; border-radius: 999px;
+  padding: 12px 26px; background: var(--sun); color: #2b1d12;
+}
+button.send:hover, button.save:hover { background: #ffdca6; }
+button.send:disabled, button.save:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.status { min-height: 1.4em; margin: 0; font-size: .9rem; color: var(--ink-dim); }
+.status.err { color: var(--danger); }
+.status.ok { color: var(--sun); }
+.callout { margin: 16px 0 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-dim); font-size: .9rem; }
+
+/* lời nhắn */
+.head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 40px; }
+.head h3 { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; margin: 0; }
+.wall { display: grid; gap: 18px; margin-top: 16px; }
+.msg { background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 16px 18px 12px; box-shadow: 0 8px 20px rgba(0, 0, 0, .28); min-width: 0; }
+.msg:nth-child(odd) { rotate: -.7deg; }
+.msg:nth-child(even) { rotate: .6deg; }
+.msg p { margin: 0; font-family: var(--font-hand); font-size: 1.3rem; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: .8rem; color: #6a5d86; }
+.msg .who { font-weight: 600; overflow-wrap: anywhere; }
+.pill { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--paper-ink); color: var(--paper); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+button.del { font: inherit; font-size: .8rem; background: none; border: 1px solid #b9a9d6; color: #6a5d86; border-radius: 999px; padding: 2px 12px; cursor: pointer; }
+button.del:hover { border-color: #b3261e; color: #b3261e; }
+button.del.armed { background: #b3261e; border-color: #b3261e; color: #fff; }
+.empty { margin: 16px 0 0; padding: 24px 16px; text-align: center; color: var(--ink-dim); border: 1px dashed var(--line); border-radius: 10px; }
+
+/* quản trị */
+.admin { margin-top: 48px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .04); }
+.admin h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.2rem; }
+.admin form { display: grid; gap: 14px; margin-top: 16px; }
+.admin-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.linkbtn { font: inherit; background: none; border: 0; padding: 4px 0; color: var(--sun); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+footer.site { margin-top: 24px; text-align: center; color: var(--ink-dim); font-size: .85rem; }
+footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px; }
+
+@media (max-width: 460px) {
+  .modes { grid-template-columns: 1fr; }
+  .facts div { grid-template-columns: 1fr; gap: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .sky i, .orbit, .planet.pulse svg, .scrim, .letter { animation: none; }
+  .planet svg { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<main>
+  <section class="hero" aria-labelledby="ten">
+    <p class="eyebrow" id="eyebrow">Thiệp kỷ yếu</p>
+    <h1 id="ten">Nguyễn Hoàng Nhật Anh</h1>
+    <p class="to">gửi cả nhà</p>
+    <div class="stage">
+      <div class="orbit" aria-hidden="true"><b></b></div>
+      <button class="planet" id="planet" type="button" aria-label="Chạm vào hành tinh để mở lá thư">
+        <svg viewBox="0 0 360 300" aria-hidden="true">
+          <defs>
+            <linearGradient id="pg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ffd9a0"/>
+              <stop offset=".55" stop-color="#f2909a"/>
+              <stop offset="1" stop-color="#6a4a9c"/>
+            </linearGradient>
+            <radialGradient id="shade" cx=".3" cy=".25" r=".9">
+              <stop offset="0" stop-color="#ffffff" stop-opacity=".38"/>
+              <stop offset=".5" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="1" stop-color="#0f1430" stop-opacity=".6"/>
+            </radialGradient>
+            <clipPath id="pc"><circle cx="180" cy="150" r="88"/></clipPath>
+          </defs>
+          <g transform="translate(180 150) rotate(-16)" fill="none">
+            <path d="M -150 0 A 150 40 0 0 1 150 0" stroke="rgba(255,207,138,.5)" stroke-width="12"/>
+            <path d="M -126 0 A 126 33 0 0 1 126 0" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+          </g>
+          <circle cx="180" cy="150" r="88" fill="url(#pg)"/>
+          <g clip-path="url(#pc)">
+            <ellipse cx="180" cy="118" rx="110" ry="9" fill="#ffffff" opacity=".18" transform="rotate(-8 180 118)"/>
+            <ellipse cx="180" cy="148" rx="110" ry="13" fill="#6a4a9c" opacity=".22" transform="rotate(-8 180 148)"/>
+            <ellipse cx="180" cy="182" rx="110" ry="8" fill="#ffffff" opacity=".14" transform="rotate(-8 180 182)"/>
+          </g>
+          <circle cx="180" cy="150" r="88" fill="url(#shade)"/>
+          <g transform="translate(180 150) rotate(-16)" fill="none">
+            <path d="M -150 0 A 150 40 0 0 0 150 0" stroke="rgba(255,226,170,.85)" stroke-width="12"/>
+            <path d="M -126 0 A 126 33 0 0 0 126 0" stroke="rgba(255,255,255,.4)" stroke-width="2"/>
+          </g>
+        </svg>
+      </button>
+    </div>
+    <p class="hint">Chạm vào hành tinh</p>
+  </section>
+
+  <section aria-labelledby="loi-moi">
+    <p class="eyebrow">Lời mời</p>
+    <h2 id="loi-moi">Gửi cả nhà</h2>
+    <p class="note" id="note"></p>
+    <dl class="facts" id="facts" hidden></dl>
+  </section>
+
+  <section id="luu-but" aria-labelledby="so-luu-but">
+    <p class="eyebrow">Sổ lưu bút</p>
+    <h2 id="so-luu-but">Để lại vài dòng cho Nhật Anh</h2>
+    <p class="lede">Chọn công khai để mọi người cùng đọc, hoặc riêng tư để chỉ Nhật Anh đọc.</p>
+
+    <p class="callout" id="setupWarn" hidden>Trang chưa được nối với cơ sở dữ liệu nên chưa gửi hay hiện được lời nhắn. Chủ trang mở file HUONG_DAN.md và làm theo bước 4 để điền địa chỉ Supabase vào đầu file này.</p>
+
+    <form class="compose" id="compose" autocomplete="off">
+      <div>
+        <label for="f-name">Tên của bạn</label>
+        <input type="text" id="f-name" maxlength="40" required placeholder="Ví dụ: Minh Thư">
+      </div>
+      <div>
+        <label for="f-text">Lời nhắn</label>
+        <textarea id="f-text" maxlength="500" required placeholder="Viết gì đó để Nhật Anh nhớ về bạn..."></textarea>
+      </div>
+      <fieldset>
+        <legend>Ai được đọc lời nhắn này?</legend>
+        <div class="modes">
+          <label class="mode"><input type="radio" name="mode" value="public" checked><span>Công khai<small>Hiện trên sổ lưu bút cho mọi người</small></span></label>
+          <label class="mode"><input type="radio" name="mode" value="private"><span>Riêng tư<small>Chỉ Nhật Anh đọc được</small></span></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <span class="count" id="count">0 / 500</span>
+        <button class="send" id="send" type="submit">Gửi lời nhắn</button>
+      </div>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="head">
+      <h3>Lời nhắn công khai</h3>
+      <span class="count" id="wallCount"></span>
+    </div>
+    <div class="wall" id="wall"><p class="empty">Đang tải lời nhắn...</p></div>
+
+    <div id="privBox" hidden>
+      <div class="head">
+        <h3>Hộp thư riêng gửi Nhật Anh</h3>
+        <span class="count" id="privCount"></span>
+      </div>
+      <div class="wall" id="privWall"></div>
+    </div>
+
+    <div class="admin" id="adminBox" hidden>
+      <form id="loginForm" hidden>
+        <h3>Đăng nhập chủ trang</h3>
+        <div><label for="a-email">Email quản trị</label><input type="email" id="a-email" autocomplete="username" required></div>
+        <div><label for="a-pass">Mật khẩu</label><input type="password" id="a-pass" autocomplete="current-password" required></div>
+        <div class="row"><span class="status" id="loginStatus" role="status" aria-live="polite"></span><button class="save" id="loginBtn" type="submit">Đăng nhập</button></div>
+      </form>
+      <div id="adminPanel" hidden>
+        <div class="admin-bar">
+          <h3>Dành cho chủ trang</h3>
+          <span class="count"><span id="adminEmail"></span> · <button class="linkbtn" id="logout" type="button">Đăng xuất</button></span>
+        </div>
+        <p class="lede" style="margin-top:0">Bạn thấy nút Xóa trên mọi lời nhắn và đọc được hộp thư riêng. Chỉ tài khoản quản trị mới làm được những việc này.</p>
+        <form id="cfgForm">
+          <div><label for="c-cls">Lớp</label><input type="text" id="c-cls" maxlength="30" placeholder="Ví dụ: 12A1"></div>
+          <div><label for="c-date">Ngày</label><input type="text" id="c-date" maxlength="60" placeholder="Ví dụ: 20/05/2027"></div>
+          <div><label for="c-place">Địa điểm</label><input type="text" id="c-place" maxlength="100" placeholder="Ví dụ: Sân trường"></div>
+          <div><label for="c-note">Lời mời</label><textarea id="c-note" maxlength="400"></textarea></div>
+          <div><label for="c-letter">Nội dung lá thư (cách nhau một dòng trống là sang đoạn mới)</label><textarea id="c-letter" maxlength="3000" style="min-height:220px"></textarea></div>
+          <div class="row"><span class="status" id="cfgStatus" role="status" aria-live="polite"></span><button class="save" id="cfgSave" type="submit">Lưu thay đổi</button></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site">Kỷ yếu của Nguyễn Hoàng Nhật Anh <button class="linkbtn" id="adminLink" type="button">Quản trị</button></footer>
+</main>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+    <div class="letter-body" id="letterBody" tabindex="0">
+      <p class="letter-eyebrow">Một lá thư</p>
+      <h2 id="letterTitle">Gửi cả nhà</h2>
+      <div id="letterText"></div>
+    </div>
+    <div class="letter-foot">
+      <span id="letterHint" role="status" aria-live="polite">Vuốt xuống để đọc hết thư</span>
+      <button class="send" id="letterClose" type="button" disabled>Đóng thư</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   CẤU HÌNH: dán 2 giá trị lấy từ Supabase (xem HUONG_DAN.md, bước 4).
+   Chỉ dùng "anon key" hoặc "publishable key". KHÔNG dán service_role hoặc secret key.
+   ===================================================================== */
+var SUPABASE_URL = "https://ywfhcqvxawtbwueolvmh.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_RPT6oUveyeJrd5MlZ36IUw_-OU56b-z";
+/* ===================================================================== */
+
+(function () {
+  "use strict";
+  var $ = function (s) { return document.querySelector(s); };
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  var BASE = SUPABASE_URL.replace(/\/+$/, "");
+  var KEY = SUPABASE_ANON_KEY;
+  var configured = /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(BASE) && BASE.indexOf("XXXX") === -1 && KEY.length > 30 && KEY.indexOf("DAN_ANON") === -1;
+
+  var DEFAULT_NOTE = "Ba năm chung một mái trường, rồi mỗi người một ngả sau mùa hè này. Nhật Anh mở trang này để giữ lại vài dòng từ mọi người. Để lại lời nhắn cho mình nhé.";
+  var DEFAULT_LETTER = "Mình là Nhật Anh. Mình viết lá thư này vào lúc những ngày áo trắng đang ngắn dần, và mình muốn nói với mọi người vài điều trước khi mỗi người một ngả.\n\n" +
+    "Cảm ơn vì những buổi sáng đến lớp sớm để chép bài, những giờ ra chơi cười đến quên cả tiếng trống, và những lần cả lớp cùng nhau chạy deadline. Chuyện nhỏ thôi, nhưng sau này chắc mình sẽ nhớ chúng nhiều nhất.\n\n" +
+    "Mình làm trang này để giữ lại một chỗ cho tất cả chúng ta. Ở phần sổ lưu bút bên dưới, bạn có thể viết một lời nhắn cho cả lớp cùng đọc, hoặc một lời riêng chỉ mình mình đọc được.\n\n" +
+    "Dù sau này mỗi người đi một hướng, mong chúng ta vẫn còn nhớ đường về lớp cũ. Hẹn gặp lại cả nhà.\n\n" +
+    "Thân mến,\nNguyễn Hoàng Nhật Anh";
+
+  var st = { pub: [], priv: [], cfg: {}, loadedMsgs: false, admin: false, cfgFilled: false };
+  var session = null;
+  var SKEY = "ky-yeu-admin-session";
+
+  /* ---------- sao nền ---------- */
+  (function () {
+    var sky = $("#sky"), frag = document.createDocumentFragment();
+    for (var i = 0; i < 70; i++) {
+      var s = document.createElement("i");
+      s.style.left = (Math.random() * 100).toFixed(1) + "%";
+      s.style.top = (Math.random() * 100).toFixed(1) + "%";
+      s.style.animationDelay = (Math.random() * 4).toFixed(1) + "s";
+      if (Math.random() > .8) { s.style.width = s.style.height = "3px"; }
+      frag.appendChild(s);
+    }
+    sky.appendChild(frag);
+  })();
+
+  /* ---------- lá thư: bấm hành tinh để mở, đọc hết mới đóng được ---------- */
+  var letterOpener = null;
+  function renderLetter(c) {
+    var box = $("#letterText"), txt = (c && c.letter && c.letter.trim()) || DEFAULT_LETTER;
+    box.textContent = "";
+    txt.split(/\n\s*\n/).forEach(function (p) { if (p.trim()) box.appendChild(el("p", null, p.trim())); });
+    if (!$("#scrim").hidden) updateLetter();
+  }
+  function letterDone() { var b = $("#letterBody"); return b.scrollTop + b.clientHeight >= b.scrollHeight - 8; }
+  function updateLetter() {
+    var done = letterDone();
+    $("#letterClose").disabled = !done;
+    $("#letterHint").textContent = done ? "Bạn đã đọc hết thư" : "Vuốt xuống để đọc hết thư";
+  }
+  function openLetter() {
+    letterOpener = document.activeElement;
+    $("#scrim").hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    var b = $("#letterBody"); b.scrollTop = 0; updateLetter(); b.focus({ preventScroll: true });
+  }
+  function closeLetter() {
+    if (!letterDone()) return;
+    $("#scrim").hidden = true;
+    document.documentElement.style.overflow = "";
+    if (letterOpener && letterOpener.focus) letterOpener.focus({ preventScroll: true });
+    $("#luu-but").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  $("#letterBody").addEventListener("scroll", updateLetter, { passive: true });
+  $("#letterClose").addEventListener("click", closeLetter);
+  $("#scrim").addEventListener("click", function (e) { if (e.target === this) closeLetter(); });
+  document.addEventListener("keydown", function (e) {
+    if ($("#scrim").hidden) return;
+    if (e.key === "Escape") { closeLetter(); return; }
+    if (e.key === "Tab") {
+      var b = $("#letterBody"), c = $("#letterClose"), order = c.disabled ? [b] : [b, c], i = order.indexOf(document.activeElement);
+      e.preventDefault();
+      order[(i + (e.shiftKey ? order.length - 1 : 1)) % order.length].focus();
+    }
+  });
+  $("#planet").addEventListener("click", function () {
+    var p = this;
+    p.classList.remove("pulse"); void p.offsetWidth; p.classList.add("pulse");
+    setTimeout(openLetter, 350);
+  });
+
+  /* ---------- gọi Supabase ---------- */
+  function loadSession() {
+    try { var s = JSON.parse(localStorage.getItem(SKEY)); if (s && s.access_token) session = s; } catch (e) {}
+  }
+  function saveSession(s) {
+    session = s;
+    try { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); } catch (e) {}
+  }
+  function toSession(j) {
+    return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, email: (j.user && j.user.email) || "" };
+  }
+  function authCall(path, body) {
+    return fetch(BASE + "/auth/v1/" + path, { method: "POST", headers: { apikey: KEY, "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) { var e = new Error("auth"); e.status = r.status; throw e; } return j; }); });
+  }
+  function ensureSession() {
+    if (!session || session.expires_at - Date.now() > 60000) return Promise.resolve();
+    return authCall("token?grant_type=refresh_token", { refresh_token: session.refresh_token })
+      .then(function (j) { saveSession(toSession(j)); })
+      .catch(function () { saveSession(null); setAdmin(false); });
+  }
+  function rest(path, opt) {
+    opt = opt || {};
+    return ensureSession().then(function () {
+      var h = { apikey: KEY };
+      if (session) h.Authorization = "Bearer " + session.access_token;
+      else if (KEY.indexOf("eyJ") === 0) h.Authorization = "Bearer " + KEY;
+      if (opt.body) h["Content-Type"] = "application/json";
+      for (var k in (opt.headers || {})) h[k] = opt.headers[k];
+      return fetch(BASE + "/rest/v1/" + path, { method: opt.method || "GET", headers: h, body: opt.body });
+    }).then(function (r) {
+      if (!r.ok) { var e = new Error("rest " + r.status); e.status = r.status; throw e; }
+      return r.text().then(function (t) { return t ? JSON.parse(t) : null; });
+    });
+  }
+
+  /* ---------- hiển thị ---------- */
+  function fmt(ts) {
+    try { return new Date(ts).toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", year: "numeric" }); } catch (e) { return ""; }
+  }
+  function say(node, msg, kind) { node.textContent = msg || ""; node.className = "status" + (kind ? " " + kind : ""); }
+
+  function delBtn(id) {
+    var b = el("button", "del", "Xóa"), armed = false, t;
+    b.type = "button";
+    b.addEventListener("click", function () {
+      if (!armed) {
+        armed = true; b.textContent = "Bấm lại để xóa"; b.classList.add("armed");
+        t = setTimeout(function () { armed = false; b.textContent = "Xóa"; b.classList.remove("armed"); }, 3500);
+        return;
+      }
+      clearTimeout(t); b.disabled = true;
+      rest("messages?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: { Prefer: "return=representation" } }).then(function (rows) {
+        if (!rows || !rows.length) throw new Error("none");
+        return loadMessages();
+      }).catch(function () {
+        b.disabled = false; armed = false; b.textContent = "Xóa"; b.classList.remove("armed");
+        say($("#status"), "Không xóa được. Bạn đăng nhập lại chế độ quản trị rồi thử lại.", "err");
+      });
+    });
+    return b;
+  }
+
+  function card(m) {
+    var box = el("article", "msg");
+    box.appendChild(el("p", null, m.text));
+    var f = el("footer"), who = el("span");
+    who.appendChild(el("span", "who", m.name || "Ẩn danh"));
+    if (m.created_at) who.appendChild(document.createTextNode(" · " + fmt(m.created_at)));
+    if (m.is_private) who.appendChild(el("span", "pill", "Riêng tư"));
+    f.appendChild(who);
+    if (st.admin) f.appendChild(delBtn(m.id));
+    box.appendChild(f);
+    return box;
+  }
+
+  function renderWall() {
+    var wall = $("#wall");
+    wall.textContent = "";
+    $("#wallCount").textContent = st.pub.length ? st.pub.length + " lời nhắn" : "";
+    if (!st.pub.length) {
+      wall.appendChild(el("p", "empty", !configured ? "Chưa có lời nhắn nào." : st.loadedMsgs ? "Chưa có lời nhắn công khai nào. Hãy viết dòng đầu tiên." : "Đang tải lời nhắn..."));
+      return;
+    }
+    st.pub.forEach(function (m) { wall.appendChild(card(m)); });
+  }
+  function renderPriv() {
+    var box = $("#privBox"), wall = $("#privWall");
+    box.hidden = !st.admin;
+    if (!st.admin) return;
+    $("#privCount").textContent = st.priv.length ? st.priv.length + " lời nhắn" : "";
+    wall.textContent = "";
+    if (!st.priv.length) { wall.appendChild(el("p", "empty", "Chưa có lời nhắn riêng nào.")); return; }
+    st.priv.forEach(function (m) { wall.appendChild(card(m)); });
+  }
+  function renderConfig() {
+    var c = st.cfg || {};
+    $("#note").textContent = c.note || DEFAULT_NOTE;
+    renderLetter(c);
+    $("#eyebrow").textContent = c.cls ? "Thiệp kỷ yếu · " + c.cls : "Thiệp kỷ yếu";
+    var facts = $("#facts"), rows = [["Lớp", c.cls], ["Ngày", c.date], ["Địa điểm", c.place]].filter(function (r) { return r[1]; });
+    facts.textContent = "";
+    rows.forEach(function (r) { var d = el("div"); d.appendChild(el("dt", null, r[0])); d.appendChild(el("dd", null, r[1])); facts.appendChild(d); });
+    facts.hidden = !rows.length;
+    if (st.admin && !st.cfgFilled) {
+      st.cfgFilled = true;
+      $("#c-cls").value = c.cls || ""; $("#c-date").value = c.date || ""; $("#c-place").value = c.place || "";
+      $("#c-note").value = c.note || DEFAULT_NOTE; $("#c-letter").value = c.letter || DEFAULT_LETTER;
+    }
+  }
+
+  /* ---------- tải dữ liệu ---------- */
+  function loadMessages() {
+    if (!configured) { renderWall(); return Promise.resolve(); }
+    var path = st.admin
+      ? "messages?select=*&order=created_at.desc&limit=500"
+      : "messages?select=*&is_private=eq.false&order=created_at.desc&limit=500";
+    return rest(path).then(function (rows) {
+      rows = rows || [];
+      st.pub = rows.filter(function (m) { return !m.is_private; });
+      st.priv = rows.filter(function (m) { return m.is_private; });
+      st.loadedMsgs = true; renderWall(); renderPriv();
+    }).catch(function () {
+      var e = $("#wall .empty"); if (e) e.textContent = "Chưa tải được lời nhắn. Bạn kiểm tra mạng rồi tải lại trang nhé.";
+    });
+  }
+  function loadConfig() {
+    if (!configured) return Promise.resolve();
+    return rest("site_config?select=*&id=eq.1").then(function (rows) {
+      st.cfg = (rows && rows[0]) || {}; renderConfig();
+    }).catch(function () {});
+  }
+
+  /* ---------- gửi lời nhắn ---------- */
+  $("#f-text").addEventListener("input", function () { $("#count").textContent = this.value.length + " / 500"; });
+  try { var saved = localStorage.getItem("ky-yeu-ten"); if (saved) $("#f-name").value = saved; } catch (e) {}
+
+  $("#compose").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var status = $("#status");
+    if (!configured) { say(status, "Trang chưa nối cơ sở dữ liệu nên chưa gửi được.", "err"); return; }
+    var name = $("#f-name").value.trim(), text = $("#f-text").value.trim();
+    if (!name || !text) { say(status, "Bạn nhập tên và lời nhắn trước nhé.", "err"); return; }
+    try {
+      var last = Number(localStorage.getItem("ky-yeu-last") || 0);
+      if (Date.now() - last < 20000) { say(status, "Bạn vừa gửi xong. Đợi vài giây rồi gửi tiếp nhé.", "err"); return; }
+    } catch (e) {}
+    var priv = document.querySelector('input[name=mode]:checked').value === "private";
+    var btn = $("#send"); btn.disabled = true; say(status, "Đang gửi...");
+    try { localStorage.setItem("ky-yeu-ten", name); } catch (e) {}
+    rest("messages", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ name: name, text: text, is_private: priv }) })
+      .then(function () {
+        try { localStorage.setItem("ky-yeu-last", String(Date.now())); } catch (e) {}
+        $("#f-text").value = ""; $("#count").textContent = "0 / 500";
+        say(status, priv ? "Đã gửi. Chỉ Nhật Anh đọc được lời nhắn này." : "Đã gửi. Lời nhắn của bạn đã lên sổ lưu bút.", "ok");
+        return loadMessages();
+      })
+      .catch(function () { say(status, "Chưa gửi được. Bạn thử lại sau ít giây nhé.", "err"); })
+      .then(function () { btn.disabled = false; });
+  });
+
+  /* ---------- chế độ quản trị ---------- */
+  function setAdmin(on) {
+    st.admin = !!on;
+    $("#adminPanel").hidden = !on;
+    $("#loginForm").hidden = !!on;
+    if (on) { $("#adminBox").hidden = false; $("#adminEmail").textContent = (session && session.email) || ""; }
+    st.cfgFilled = false;
+    renderConfig(); renderWall(); renderPriv();
+    if (configured) loadMessages();
+  }
+  function showAdmin() {
+    $("#adminBox").hidden = false;
+    $("#adminBox").scrollIntoView({ behavior: "smooth", block: "center" });
+    if (!st.admin) $("#a-email").focus({ preventScroll: true });
+  }
+  $("#adminLink").addEventListener("click", showAdmin);
+  window.addEventListener("hashchange", function () { if (location.hash === "#admin") showAdmin(); });
+
+  $("#loginForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var s = $("#loginStatus"), b = $("#loginBtn");
+    if (!configured) { say(s, "Trang chưa nối Supabase. Làm theo HUONG_DAN.md trước.", "err"); return; }
+    b.disabled = true; say(s, "Đang đăng nhập...");
+    authCall("token?grant_type=password", { email: $("#a-email").value.trim(), password: $("#a-pass").value })
+      .then(function (j) { saveSession(toSession(j)); $("#a-pass").value = ""; say(s, ""); setAdmin(true); loadConfig(); })
+      .catch(function (e) { say(s, e && e.status === 400 ? "Sai email hoặc mật khẩu." : "Chưa đăng nhập được. Bạn thử lại nhé.", "err"); })
+      .then(function () { b.disabled = false; });
+  });
+  $("#logout").addEventListener("click", function () {
+    var tok = session && session.access_token;
+    if (tok) { fetch(BASE + "/auth/v1/logout", { method: "POST", headers: { apikey: KEY, Authorization: "Bearer " + tok } }).catch(function () {}); }
+    saveSession(null); setAdmin(false);
+    $("#adminBox").hidden = true;
+  });
+
+  $("#cfgForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var s = $("#cfgStatus"), b = $("#cfgSave");
+    b.disabled = true; say(s, "Đang lưu...");
+    var data = { id: 1, cls: $("#c-cls").value.trim(), date: $("#c-date").value.trim(), place: $("#c-place").value.trim(), note: $("#c-note").value.trim(), letter: $("#c-letter").value.trim() };
+    rest("site_config?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(data) })
+      .then(function () { st.cfg = data; renderConfig(); say(s, "Đã lưu.", "ok"); })
+      .catch(function () { say(s, "Chưa lưu được. Bạn đăng nhập lại rồi thử lại nhé.", "err"); })
+      .then(function () { b.disabled = false; });
+  });
+
+  /* ---------- khởi động ---------- */
+  $("#setupWarn").hidden = configured;
+  if (!configured) $("#send").disabled = true;
+  renderConfig(); renderWall();
+  loadSession();
+  if (configured) {
+    if (session) { setAdmin(true); }
+    loadConfig(); loadMessages();
+    setInterval(function () { if (!document.hidden) loadMessages(); }, 30000);
+    if (location.hash === "#admin") showAdmin();
+    if (location.hash === "#admin" && !session) $("#loginForm").hidden = false;
+  } else if (location.hash === "#admin") { showAdmin(); }
+  if (!st.admin) { $("#loginForm").hidden = false; }
+})();
+</script>
+</body>
+</html>
