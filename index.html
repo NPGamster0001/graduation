@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kỷ yếu Nguyễn Hoàng Nhật Anh">
+<meta property="og:description" content="Để lại lời nhắn cho Nhật Anh trong sổ lưu bút kỷ yếu.">
 <title>Kỷ yếu Nhật Anh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,6 +153,20 @@ button.del:hover { border-color: #b3261e; color: #b3261e; }
 button.del.armed { background: #b3261e; border-color: #b3261e; color: #fff; }
 .empty { margin: 16px 0 0; padding: 24px 16px; text-align: center; color: var(--ink-dim); border: 1px dashed var(--line); border-radius: 10px; }
 
+/* thiệp xuất ảnh */
+.scrim.cardscrim { z-index: 60; overflow-y: auto; align-items: stretch; background: rgba(8, 10, 28, .94); }
+.cardbox { margin: auto; width: min(100%, 460px); display: grid; gap: 14px; justify-items: center; }
+.cardwrap { position: relative; line-height: 0; width: min(100%, calc(62vh * 0.8)); border-radius: 10px; background: #0f1430; aspect-ratio: 4 / 5; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); animation: pop .45s cubic-bezier(.2, .9, .3, 1.15); }
+.cardwrap canvas { display: block; width: 100%; height: auto; border-radius: 10px; }
+.cardx { position: absolute; top: 10px; right: 10px; z-index: 1; width: 40px; height: 40px; padding: 0; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .35); border-radius: 50%; background: rgba(15, 20, 48, .75); color: #fff; cursor: pointer; }
+.cardx:hover { background: rgba(15, 20, 48, .95); }
+.cardactions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+button.ghost, a.ghost { font: inherit; font-weight: 500; cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; background: rgba(255, 255, 255, .07); color: var(--ink); text-decoration: none; display: inline-block; }
+button.ghost:hover, a.ghost:hover { background: rgba(255, 255, 255, .14); }
+button.ghost:disabled { opacity: .5; cursor: not-allowed; }
+.cardactions button.send { padding: 10px 22px; }
+.cardhint { margin: 0; text-align: center; font-size: .85rem; color: var(--ink-dim); max-width: 46ch; min-height: 1.4em; }
+
 /* quản trị */
 .admin { margin-top: 48px; padding: 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .04); }
 .admin h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.2rem; }
@@ -164,7 +181,7 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .sky i, .orbit, .planet.pulse svg, .scrim, .letter { animation: none; }
+  .sky i, .orbit, .planet.pulse svg, .scrim, .letter, .cardwrap { animation: none; }
   .planet svg { transition: none; }
 }
 </style>
@@ -304,6 +321,25 @@ footer.site .linkbtn { color: var(--ink-dim); font-size: .8rem; margin-left: 8px
   <footer class="site">Kỷ yếu của Nguyễn Hoàng Nhật Anh <button class="linkbtn" id="adminLink" type="button">Quản trị</button></footer>
 </main>
 
+<div class="scrim cardscrim" id="thiepScrim" hidden>
+  <div class="cardbox" role="dialog" aria-modal="true" aria-labelledby="thiepTitle">
+    <h2 class="sr-only" id="thiepTitle">Thiệp mời mang tên bạn</h2>
+    <div class="cardwrap">
+      <canvas id="thiepCanvas" width="1080" height="1350" role="img" aria-label="Thiệp kỷ yếu mang tên bạn"></canvas>
+      <button class="cardx" id="thiepClose" type="button" aria-label="Đóng thiệp, không xuất ảnh">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 3 L15 15 M15 3 L3 15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>
+      </button>
+    </div>
+    <div class="cardactions">
+      <button class="send" id="thiepShare" type="button" hidden disabled>Chia sẻ</button>
+      <button class="ghost" id="thiepDl" type="button" disabled>Tải ảnh</button>
+      <a class="ghost" id="thiepFb" href="#" target="_blank" rel="noopener noreferrer" hidden>Facebook</a>
+      <button class="ghost" id="thiepCopy" type="button" hidden>Sao chép liên kết</button>
+    </div>
+    <p class="cardhint" id="thiepHint" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
 <div class="scrim" id="scrim" hidden>
   <div class="letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
     <div class="letter-body" id="letterBody" tabindex="0">
@@ -404,6 +440,195 @@ var SUPABASE_ANON_KEY = "sb_publishable_RPT6oUveyeJrd5MlZ36IUw_-OU56b-z";
     var p = this;
     p.classList.remove("pulse"); void p.offsetWidth; p.classList.add("pulse");
     setTimeout(openLetter, 350);
+  });
+
+  /* ---------- thiệp mời: xuất ảnh, chia sẻ ---------- */
+  var CARD_W = 1080, CARD_H = 1350, HOST = "Nguyễn Hoàng Nhật Anh";
+  var tc = { blob: null, name: "", token: 0, opener: null };
+
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function slug(s) { return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/gi, "d").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "ban"; }
+  function thiepFile() { return "thiep-ky-yeu-" + slug(tc.name) + ".png"; }
+  function shareUrl() { return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : ""; }
+  function canShareFiles() {
+    try { return typeof File === "function" && !!navigator.share && !!navigator.canShare && navigator.canShare({ files: [new File(["x"], "a.png", { type: "image/png" })] }); } catch (e) { return false; }
+  }
+  function thiepFit(ctx, str, maxW) {
+    if (ctx.measureText(str).width <= maxW) return str;
+    while (str.length > 1 && ctx.measureText(str + "…").width > maxW) str = str.slice(0, -1);
+    return str.replace(/\s+$/, "") + "…";
+  }
+  function thiepWrap(ctx, text, maxW, maxLines) {
+    var words = String(text).split(/\s+/).filter(Boolean), lines = [], cur = "", i, t;
+    for (i = 0; i < words.length; i++) {
+      t = cur ? cur + " " + words[i] : words[i];
+      if (!cur || ctx.measureText(t).width <= maxW) cur = t; else { lines.push(cur); cur = words[i]; }
+    }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { lines = lines.slice(0, maxLines); lines[maxLines - 1] += "…"; }
+    return lines.map(function (l) { return thiepFit(ctx, l, maxW); });
+  }
+  function spaced(ctx, text, cx, y, sp) {
+    var ws = [], total = 0, i, x;
+    for (i = 0; i < text.length; i++) { ws.push(ctx.measureText(text[i]).width); total += ws[i] + sp; }
+    total -= sp; x = cx - total / 2;
+    var al = ctx.textAlign; ctx.textAlign = "left";
+    for (i = 0; i < text.length; i++) { ctx.fillText(text[i], x, y); x += ws[i] + sp; }
+    ctx.textAlign = al;
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function todayLabel() { try { return new Date().toLocaleDateString("vi-VN", { day: "numeric", month: "numeric", year: "numeric" }); } catch (e) { return ""; } }
+  function thiepTexts(name) {
+    var c = st.cfg || {};
+    return [name, HOST + " mời bạn", (c.note && c.note.trim()) || DEFAULT_NOTE, c.place || "", c.date || "", c.cls || "", "THIỆP KỶ YẾU ĐỊA ĐIỂM THỜI GIAN Gửi Đã để lại lời nhắn 0123456789 · …"].join(" ");
+  }
+  function loadThiepFonts(sample) {
+    if (!document.fonts || !document.fonts.load) return Promise.resolve();
+    var jobs = ['italic 400 64px "Fraunces"', '500 28px "Be Vietnam Pro"', '400 28px "Be Vietnam Pro"', '400 36px "Patrick Hand"'].map(function (f) { return document.fonts.load(f, sample).catch(function () {}); });
+    return Promise.race([Promise.all(jobs), new Promise(function (r) { setTimeout(r, 3500); })]);
+  }
+
+  function drawThiep(name) {
+    var cv = $("#thiepCanvas"), ctx = cv.getContext("2d"), c = st.cfg || {}, W = CARD_W, H = CARD_H, cx = W / 2, i;
+    var SERIF = '"Fraunces", "Times New Roman", serif', SANS = '"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif', HAND = '"Patrick Hand", "Be Vietnam Pro", system-ui, sans-serif';
+    ctx.clearRect(0, 0, W, H); ctx.textBaseline = "alphabetic"; ctx.textAlign = "center";
+
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0f1430"); g.addColorStop(.55, "#1a1f46"); g.addColorStop(1, "#3a2a63");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    var rnd = mulberry32(20261219);
+    ctx.fillStyle = "#fff";
+    for (i = 0; i < 130; i++) {
+      var sx = rnd() * W, sy = rnd() * H * .92, sr = rnd() > .85 ? 2.6 : 1.5;
+      ctx.globalAlpha = .25 + rnd() * .65; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.font = '500 26px ' + SANS; ctx.fillStyle = "#ffcf8a";
+    spaced(ctx, ("Thiệp kỷ yếu" + (c.cls ? " · " + c.cls : "")).toUpperCase(), cx, 112, 5);
+
+    // hành tinh
+    var pcx = cx, pcy = 350, R = 118;
+    ctx.save(); ctx.translate(pcx, pcy); ctx.rotate(-16 * Math.PI / 180);
+    ctx.lineWidth = 14; ctx.strokeStyle = "rgba(255,207,138,.5)"; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.7, R * .46, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.43, R * .38, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+    var pg = ctx.createLinearGradient(pcx - R, pcy - R, pcx + R, pcy + R);
+    pg.addColorStop(0, "#ffd9a0"); pg.addColorStop(.55, "#f2909a"); pg.addColorStop(1, "#6a4a9c");
+    ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(pcx, pcy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(pcx, pcy, R, 0, Math.PI * 2); ctx.clip();
+    [[-30, 8, "#ffffff", .18], [0, 12, "#6a4a9c", .22], [34, 7, "#ffffff", .14]].forEach(function (b) {
+      ctx.save(); ctx.translate(pcx, pcy + b[0]); ctx.rotate(-8 * Math.PI / 180);
+      ctx.globalAlpha = b[3]; ctx.fillStyle = b[2]; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.25, b[1], 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+    ctx.restore(); ctx.globalAlpha = 1;
+    var sh = ctx.createRadialGradient(pcx - R * .4, pcy - R * .5, 0, pcx - R * .4, pcy - R * .5, R * 1.8);
+    sh.addColorStop(0, "rgba(255,255,255,.38)"); sh.addColorStop(.5, "rgba(255,255,255,0)"); sh.addColorStop(1, "rgba(15,20,48,.6)");
+    ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(pcx, pcy, R, 0, Math.PI * 2); ctx.fill();
+    ctx.save(); ctx.translate(pcx, pcy); ctx.rotate(-16 * Math.PI / 180);
+    ctx.lineWidth = 14; ctx.strokeStyle = "rgba(255,226,170,.85)"; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.7, R * .46, 0, 0, Math.PI); ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.4)"; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.43, R * .38, 0, 0, Math.PI); ctx.stroke();
+    ctx.restore();
+
+    // tên người được mời
+    ctx.textAlign = "center"; ctx.fillStyle = "#f2909a"; ctx.font = 'italic 400 44px ' + SERIF;
+    ctx.fillText("Gửi", cx, 598);
+    var size = 104, lines;
+    for (; size >= 64; size -= 4) { ctx.font = 'italic 400 ' + size + 'px ' + SERIF; if (ctx.measureText(name).width <= 900) break; }
+    if (size < 64) size = 64;
+    ctx.font = 'italic 400 ' + size + 'px ' + SERIF;
+    lines = ctx.measureText(name).width <= 900 ? [name] : thiepWrap(ctx, name, 900, 2);
+    var lh = Math.round(size * 1.18), base = lines.length === 1 ? 735 : 710;
+    ctx.fillStyle = "#f3eefb";
+    lines.forEach(function (l, k) { ctx.fillText(l, cx, base + k * lh); });
+    var last = base + (lines.length - 1) * lh, hostY = last + 66;
+
+    ctx.font = '500 30px ' + SANS; ctx.fillStyle = "#ffcf8a";
+    ctx.fillText(HOST + " mời bạn", cx, hostY);
+
+    var noteStart = hostY + 84, maxLines = Math.max(1, Math.floor((1060 - noteStart) / 50) + 1);
+    var note = ((c.note && c.note.trim()) || DEFAULT_NOTE).replace(/\s+/g, " ");
+    ctx.font = '400 36px ' + HAND; ctx.fillStyle = "#d4cfeb";
+    thiepWrap(ctx, note, 880, maxLines).forEach(function (l, k) { ctx.fillText(l, cx, noteStart + k * 50); });
+
+    // ô địa điểm, thời gian
+    var items = [["ĐỊA ĐIỂM", c.place], ["THỜI GIAN", c.date]].filter(function (it) { return it[1] && String(it[1]).trim(); });
+    if (items.length) {
+      var bw = items.length === 2 ? 430 : 640, gap = 24, total = bw * items.length + gap * (items.length - 1), bx = (W - total) / 2, by = 1100, bh = 140;
+      items.forEach(function (it, k) {
+        var x = bx + k * (bw + gap);
+        rr(ctx, x, by, bw, bh, 10); ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,207,138,.6)"; ctx.stroke();
+        ctx.font = '500 21px ' + SANS; ctx.fillStyle = "#ffcf8a"; spaced(ctx, it[0], x + bw / 2, by + 42, 4);
+        ctx.font = '500 30px ' + SANS; ctx.fillStyle = "#f3eefb";
+        var vl = thiepWrap(ctx, String(it[1]).replace(/\s+/g, " "), bw - 48, 2), y0 = vl.length === 1 ? by + 100 : by + 88;
+        vl.forEach(function (l, m) { ctx.fillText(l, x + bw / 2, y0 + m * 38); });
+      });
+    }
+
+    ctx.font = '400 24px ' + SANS; ctx.fillStyle = "#b9b4d6";
+    ctx.fillText("Đã để lại lời nhắn · " + todayLabel(), cx, 1296);
+  }
+
+  function setThiepHint(msg, err) { var h = $("#thiepHint"); h.textContent = msg || ""; h.style.color = err ? "var(--danger)" : ""; }
+
+  function openThiep(name) {
+    var token = ++tc.token, canShare = canShareFiles(), url = shareUrl();
+    tc.name = name; tc.blob = null; tc.opener = document.activeElement;
+    $("#thiepScrim").hidden = false; document.documentElement.style.overflow = "hidden";
+    $("#thiepShare").hidden = !canShare; $("#thiepShare").disabled = true;
+    $("#thiepDl").disabled = true; $("#thiepDl").className = canShare ? "ghost" : "send";
+    $("#thiepFb").hidden = !url; $("#thiepCopy").hidden = !url;
+    if (url) $("#thiepFb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+    setThiepHint("Đang tạo thiệp...");
+    $("#thiepClose").focus({ preventScroll: true });
+    loadThiepFonts(thiepTexts(name)).then(function () {
+      if (token !== tc.token) return null;
+      drawThiep(name);
+      return new Promise(function (res) { $("#thiepCanvas").toBlob(res, "image/png"); });
+    }).then(function (b) {
+      if (token !== tc.token) return;
+      if (!b) throw new Error("blob");
+      tc.blob = b; $("#thiepShare").disabled = false; $("#thiepDl").disabled = false;
+      setThiepHint(canShare ? "Bấm Chia sẻ để gửi qua Zalo, Facebook, Instagram... hoặc Tải ảnh về máy." : "Tải ảnh về rồi đăng lên Zalo, Facebook hoặc Instagram.");
+    }).catch(function () { if (token === tc.token) setThiepHint("Chưa tạo được ảnh thiệp. Bạn đóng thiệp rồi thử lại nhé.", true); });
+  }
+  function closeThiep() {
+    tc.token++; $("#thiepScrim").hidden = true; document.documentElement.style.overflow = "";
+    if (tc.opener && tc.opener.focus) tc.opener.focus({ preventScroll: true });
+  }
+  $("#thiepClose").addEventListener("click", closeThiep);
+  $("#thiepScrim").addEventListener("click", function (e) { if (e.target === this) closeThiep(); });
+  $("#thiepDl").addEventListener("click", function () {
+    if (!tc.blob) return;
+    var u = URL.createObjectURL(tc.blob), a = document.createElement("a");
+    a.href = u; a.download = thiepFile(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(u); }, 5000);
+    setThiepHint("Đã tải ảnh. Nếu ảnh mở ra thay vì tải về (iPhone), nhấn giữ vào ảnh để lưu.");
+  });
+  $("#thiepShare").addEventListener("click", function () {
+    if (!tc.blob) return;
+    var url = shareUrl(), file = new File([tc.blob], thiepFile(), { type: "image/png" });
+    navigator.share({ files: [file], title: "Thiệp kỷ yếu của " + tc.name, text: "Mình vừa để lại lời nhắn cho Nhật Anh!" + (url ? " " + url : "") })
+      .catch(function (e) { if (!e || e.name !== "AbortError") setThiepHint("Không mở được hộp chia sẻ. Bạn bấm Tải ảnh rồi đăng thủ công nhé.", true); });
+  });
+  $("#thiepCopy").addEventListener("click", function () {
+    var url = shareUrl();
+    (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function () { setThiepHint("Đã sao chép liên kết trang."); })
+      .catch(function () { setThiepHint("Không sao chép được. Bạn copy địa chỉ trên thanh trình duyệt nhé.", true); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if ($("#thiepScrim").hidden) return;
+    if (e.key === "Escape") { closeThiep(); return; }
+    if (e.key === "Tab") {
+      var f = Array.prototype.filter.call($("#thiepScrim").querySelectorAll("button, a[href]"), function (n) { return !n.disabled && !n.hidden; });
+      if (!f.length) return;
+      var i = f.indexOf(document.activeElement);
+      e.preventDefault();
+      f[(i + (e.shiftKey ? f.length - 1 : 1)) % f.length].focus();
+    }
   });
 
   /* ---------- gọi Supabase ---------- */
@@ -564,6 +789,7 @@ var SUPABASE_ANON_KEY = "sb_publishable_RPT6oUveyeJrd5MlZ36IUw_-OU56b-z";
         try { localStorage.setItem("ky-yeu-last", String(Date.now())); } catch (e) {}
         $("#f-text").value = ""; $("#count").textContent = "0 / 500";
         say(status, priv ? "Đã gửi. Chỉ Nhật Anh đọc được lời nhắn này." : "Đã gửi. Lời nhắn của bạn đã lên sổ lưu bút.", "ok");
+        openThiep(name);
         return loadMessages();
       })
       .catch(function () { say(status, "Chưa gửi được. Bạn thử lại sau ít giây nhé.", "err"); })
